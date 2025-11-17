@@ -32,9 +32,6 @@ jobs:
       - name: Run a command to get the ip address
         run: ip -br a
         
-
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+      - name: List all the files on the repo
+        run: tree 
+        
