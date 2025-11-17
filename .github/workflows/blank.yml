@@ -20,13 +20,17 @@ jobs:
 
       - name: Install Python and dependencies
         run: |
+          python3 -m venv .testing
+          source .testing/bin/activate
           pip install ansible ansible-lint
 
       - name: Run Ansible Lint
-        run: ansible-lint .
+        run: |
+          source .testing/bin/activate
+          ansible-lint .
 
   molecule:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, aws-lab]
     needs: ansible-lint
 
     steps:
@@ -34,6 +38,8 @@ jobs:
 
       - name: Install Molecule and dependencies
         run: |
+          python3 -m venv .testing
+          source .testing/bin/activate
           pip install ansible molecule molecule-docker docker ansible-lint
 
       - name: Run Molecule tests
