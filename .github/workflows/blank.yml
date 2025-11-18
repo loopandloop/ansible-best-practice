@@ -24,14 +24,23 @@ jobs:
         run: |
           source .testing/bin/activate
           ansible-lint playbooks/* --format md > ansible-lint-report.md
-        # continue-on-error: true
+        continue-on-error: true
 
       - name: Upload Ansible Lint Report
         uses: actions/upload-artifact@v4
         with:
           name: ansible-lint-report
           path: ansible-lint-report.md
+  
+  print-data:
+    runs-on: [self-hosted, aws-lab]
+    needs: ansible-lint
 
+    steps:
+      - name: Print lint result
+        run: |
+          echo "Lint outcome: ${{ needs.ansible-lint.outputs.lint-result }}"
+          
   check-lint-status:
     needs: ansible-lint
     runs-on: [self-hosted, aws-lab]
