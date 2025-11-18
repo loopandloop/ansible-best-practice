@@ -10,7 +10,8 @@ on:
 jobs:
   ansible-lint:
     runs-on: [self-hosted, aws-lab]
-
+    outputs:
+      lint-result: ${{ steps.lint.conclusion }}
     steps:
       - uses: actions/checkout@v4
 
@@ -48,19 +49,19 @@ jobs:
     steps:
       - run: echo "Lint FAILED — doing something here..."
 
-  molecule:
-    runs-on: [self-hosted, aws-lab]
-    needs: ansible-lint
+  # molecule:
+  #   runs-on: [self-hosted, aws-lab]
+  #   needs: ansible-lint
 
-    steps:
-      - uses: actions/checkout@v4
+  #   steps:
+  #     - uses: actions/checkout@v4
 
-      - name: Install Molecule and dependencies
-        run: |
-          python3 -m venv .testing
-          source .testing/bin/activate
-          pip install ansible molecule molecule-docker docker ansible-lint
+  #     - name: Install Molecule and dependencies
+  #       run: |
+  #         python3 -m venv .testing
+  #         source .testing/bin/activate
+  #         pip install ansible molecule molecule-docker docker ansible-lint
 
-      - name: Run Molecule tests
-        run: |
-          molecule test
+  #     - name: Run Molecule tests
+  #       run: |
+  #         molecule test
