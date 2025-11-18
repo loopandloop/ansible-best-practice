@@ -24,7 +24,7 @@ jobs:
         run: |
           source .testing/bin/activate
           ansible-lint playbooks/* --format md > ansible-lint-report.md
-        continue-on-error: true
+        # continue-on-error: true
 
       - name: Upload Ansible Lint Report
         uses: actions/upload-artifact@v4
