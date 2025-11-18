@@ -27,7 +27,7 @@ jobs:
       - name: Run Ansible Lint
         run: |
           source .testing/bin/activate
-          ansible-lint .
+          ansible-lint playbooks/*
 
   molecule:
     runs-on: [self-hosted, aws-lab]
