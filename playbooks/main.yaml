@@ -1,8 +1,0 @@
----
-- name: Sample playbook for testing the ansible lint
-  hosts: localhost
-  gather_facts: false
-  tasks:
-    - name: Print the message
-      ansible.builtin.debug:
-        msg: "This is a sample message"

@@ -1,0 +1,33 @@
+---
+- name: Mapping the input variable to local variabe
+  ansible.builtin.set_fact:
+    ro_map_fetched_data: "{{ inp_fetched_data }}"
+    ro_map_mount_path: "{{ inp_mount_path }}"
+    ro_map_remote_share_src: "{{ inp_remote_share_src }}"
+    ro_map_remote_share_dest: "{{ inp_remote_share_dest }}"
+
+
+
+- name: Debug the data
+  ansible.builtin.set_fact:
+    ro_set_filtered_mount_data: "{{ ro_set_filtered_mount_data | default([]) + [_data] }}"
+  loop_control:
+    loop_var: _fetched_data
+  loop: "{{ ro_map_fetched_data | default([]) }}"
+  when:
+    - ro_map_mount_path == _fetched_data.mount
+    - ro_map_remote_share_src == _fetched_data.device
+  vars:
+    _data: 
+      device: "{{ _fetched_data.device }}"
+      mount: "{{ _fetched_data.mount }}"
+      new_device: "{{ ro_map_remote_share_dest  }}"
+      fstype: "{{ _fetched_data.fstype }}"
+      bkp_data: "{{ _fetched_data }}"
+      options: "{{ _fetched_data.options }}"
+
+
+- name: Mapping the Output variables
+  ansible.builtin.set_fact:
+    out_001_001_filtered_mount_data: "{{ ro_set_filtered_mount_data | default([]) }}"
+...

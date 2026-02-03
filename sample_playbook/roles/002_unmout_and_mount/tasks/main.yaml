@@ -1,0 +1,61 @@
+---
+# tasks file for unmout_and_mount
+- name: Mapping the input variable to local variabe
+  ansible.builtin.set_fact:
+    ro_map_mount_path: "{{ inp_mount_path }}"
+    ro_map_new_remote_share: "{{ inp_new_remote_share }}"
+    ro_map_mount_options: "{{ inp_mount_options }}"
+    ro_map_remote_share: "{{ inp_remote_share }}"
+    #default variable for the task over a loop
+    ro_set_unmount_successful: false
+    ro_set_mount_successful: false
+
+
+- name: Handle the failure
+  block:
+    - name: Loop the final data and unmount the path
+      ansible.posix.mount:
+        path: "{{ ro_map_mount_path  }}"
+        state: unmounted
+    
+    - name: Set the unmount is successfull
+      ansible.builtin.set_fact:
+        ro_set_unmount_successful: true
+  
+  rescue:
+    - name: Set the unmount is failed
+      ansible.builtin.set_fact:
+        ro_set_unmount_successful: false
+  
+- name: Handle the failure
+  when: ro_set_unmount_successful | default(false)
+  block:
+    - name: Mount NFS volumes with noauto according to boot option
+      ansible.posix.mount:
+        src: "{{ ro_map_new_remote_share }}"
+        path: "{{ ro_map_mount_path }}"
+        opts: "{{ ro_map_mount_options }}"
+        state: mounted
+        fstype: nfs
+
+    - name: Set the mount is successfull
+      ansible.builtin.set_fact:
+        ro_set_mount_successful: true
+  
+  rescue:
+    - name: Set the mount is failed
+      ansible.builtin.set_fact:
+        ro_set_mount_successful: false
+
+- name: Adding more value in terms of error handling
+  ansible.builtin.set_fact:
+    out_002_final_mount_status: "{{ out_002_final_mount_status | default([]) + [_data] }}"
+  vars:
+    _data:
+      mount_path: "{{ ro_map_mount_path }}"
+      new_remote_share: "{{ ro_map_new_remote_share }}"
+      mount_options: "{{ ro_map_mount_options }}"
+      remote_share: "{{ ro_map_remote_share }}"
+      unmount_successfull: "{{ ro_set_unmount_successful }}"
+      mount_successfull: "{{ ro_set_mount_successful }}"
+...

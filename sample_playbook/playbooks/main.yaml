@@ -1,0 +1,72 @@
+---
+- name: Migrate the NFS Server from PROD to DR or DR to PROD
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    map_from_to: "{{ pl_ext_from_to | default('adc-kdc') }}" # Default is that ADC which is prod to KDC witch is DR
+  vars_files:
+    - ../vars/vars_of_nfs_migration.yaml
+  tasks:
+    - name: Check the show mount command for connection
+      block:
+        - name: Run show mount command to check the reachablity 
+          ansible.builtin.shell: "showmount -e {{ pl_var_nfs_server_mapping[map_from_to]['check_server'] }}"
+          register: pl_reg_shownount_output
+        
+        - debug: var=pl_reg_shownount_output
+
+        - name: Check and set the server is able to connect to the new nfs server
+          ansible.builtin.set_fact:
+            pl_set_check_connectivity: "{{ pl_reg_shownount_output.rc | int == 0 | int }}"
+      rescue:
+        - name: Set the server is not reach the dest nfs server
+          ansible.builtin.set_fact:
+            pl_set_check_connectivity: false
+
+    - name: List all the NFS mouned on the server
+      ansible.builtin.setup:
+      when: pl_set_check_connectivity
+
+    - name: Display all gathered mount facts
+      debug:
+        var: ansible_mounts
+      when: pl_set_check_connectivity
+  
+    - name: Include the role to filter the data that only matches
+      when: pl_set_check_connectivity
+      ansible.builtin.include_role:
+        name: 001_data_processing
+        tasks_from: 001_check_nfs_match.yaml
+      loop: "{{ pl_var_mapping[map_from_to] }}"
+      loop_control:
+        loop_var: fetched_mount_data
+      vars:
+        inp_fetched_data: "{{ ansible_mounts }}"
+        inp_mount_path: "{{ fetched_mount_data.mount_path }}"
+        inp_remote_share_src: "{{ fetched_mount_data.source }}"
+        inp_remote_share_dest: "{{ fetched_mount_data.dest }}"
+
+    - name: Debug for checking 
+      debug:
+        msg: "{{ out_001_001_filtered_mount_data }}"
+      when: pl_set_check_connectivity
+    
+    - name: Include the role to unmount and mount
+      when: pl_set_check_connectivity
+      ansible.builtin.include_role:
+        name: 002_unmout_and_mount
+      loop: "{{ out_001_001_filtered_mount_data }}"
+      loop_control:
+        loop_var: _mount_data
+      vars:
+        inp_mount_path: "{{ _mount_data.mount }}"
+        inp_new_remote_share: "{{ _mount_data.new_device }}"
+        inp_mount_options: "{{ _mount_data.options }}"
+        inp_remote_share: "{{ _mount_data.device }}"
+ 
+    - name: Debug for checking 
+      debug:
+        msg: "{{ out_002_final_mount_status }}"
+      when: pl_set_check_connectivity
+...

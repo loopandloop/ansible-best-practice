@@ -1,0 +1,47 @@
+pl_var_nfs_server_mapping:
+  adc-kdc:
+    check_server: 172.31.8.246
+    check_port: 2049
+  kdc-adc:
+    check_server: 172.31.13.219
+    check_port: 2049
+    
+pl_var_mapping:
+  adc-kdc:
+    - source: 172.31.13.219:/nfs/shared_directory/mount6
+      dest: 172.31.8.246:/nfs/shared_directory/mount6
+      mount_path: /mnt/mount6
+    - source: 172.31.13.219:/nfs/shared_directory/mount5
+      dest: 172.31.8.246:/nfs/shared_directory/mount5
+      mount_path: /mnt/mount5
+    - source: 172.31.13.219:/nfs/shared_directory/mount4
+      dest: 172.31.8.246:/nfs/shared_directory/mount4
+      mount_path: /mnt/mount4
+    - source: 172.31.13.219:/nfs/shared_directory/mount3
+      dest: 172.31.8.246:/nfs/shared_directory/mount3
+      mount_path: /mnt/mount3
+    - source: 172.31.13.219:/nfs/shared_directory/mount2
+      dest: 172.31.8.246:/nfs/shared_directory/mount2
+      mount_path: /mnt/mount2
+    - source: 172.31.13.219:/nfs/shared_directory/mount1
+      dest: 172.31.8.246:/nfs/shared_directory/mount1
+      mount_path: /mnt/mount1
+  kdc-adc:
+    - source: 172.31.8.246:/nfs/shared_directory/mount6
+      mount_path: /mnt/mount6
+      dest: 172.31.13.219:/nfs/shared_directory/mount6
+    - source: 172.31.8.246:/nfs/shared_directory/mount5
+      mount_path: /mnt/mount5
+      dest: 172.31.13.219:/nfs/shared_directory/mount5
+    - source: 172.31.8.246:/nfs/shared_directory/mount4
+      mount_path: /mnt/mount4
+      dest: 172.31.13.219:/nfs/shared_directory/mount4
+    - source: 172.31.8.246:/nfs/shared_directory/mount3
+      mount_path: /mnt/mount3
+      dest: 172.31.13.219:/nfs/shared_directory/mount3
+    - source: 172.31.8.246:/nfs/shared_directory/mount2
+      mount_path: /mnt/mount2
+      dest: 172.31.13.219:/nfs/shared_directory/mount2
+    - source: 172.31.8.246:/nfs/shared_directory/mount1
+      mount_path: /mnt/mount1
+      dest: 172.31.13.219:/nfs/shared_directory/mount1
